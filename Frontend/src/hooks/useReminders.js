@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { completeReminder, createReminder, deleteReminder, getReminders, getUpcomingReminders, updateReminder } from '../api/reminders'
 
 const reminderKeys = {
@@ -12,7 +12,18 @@ export function useReminders(params = { active: true }) {
 }
 
 export function useUpcomingReminders(days = 30) {
-  return useQuery({ queryKey: reminderKeys.upcoming(days), queryFn: () => getUpcomingReminders(days) })
+  return useQuery({ queryKey: reminderKeys.upcoming(days), queryFn: () => getUpcomingReminders({ days, limit: 3, offset: 0 }) })
+}
+
+export function useInfiniteReminders(params = { active: true }, pageSize = 50) {
+  return useInfiniteQuery({
+    queryKey: [...reminderKeys.list(params), 'pages', pageSize],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => getReminders({ ...params, limit: pageSize, offset: pageParam }),
+    getNextPageParam: (lastPage, allPages) => (
+      lastPage.length === pageSize ? allPages.length * pageSize : undefined
+    ),
+  })
 }
 
 function useReminderMutation(mutationFn) {

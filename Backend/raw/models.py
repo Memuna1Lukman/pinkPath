@@ -55,7 +55,7 @@ class Reminders(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     type = Column(SQLEnum(ReminderType), nullable=False)
     next_due_date = Column(Date, nullable=False)
     repeat_interval_days = Column(Integer, nullable=True)  # None = one-time reminder
@@ -73,7 +73,7 @@ class JournalEntries(Base):
     )
 
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     entry_date = Column(Date, nullable=False)
     notes = Column(Text, nullable=False)
     body_location = Column(String, nullable=True)

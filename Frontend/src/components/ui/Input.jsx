@@ -32,7 +32,7 @@ export default function Input({
         required={required}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={descriptionId}
-        className={`block min-h-12 w-full rounded-2xl border bg-white px-4 py-2.5 text-base text-surface-950 shadow-sm placeholder:text-surface-500 disabled:cursor-not-allowed disabled:bg-surface-100 ${error ? 'border-red-600' : 'border-surface-300 focus:border-brand-500'} ${className}`}
+        className={`block min-h-12 w-full rounded-2xl border bg-white px-4 py-2.5 text-base text-surface-950 shadow-sm placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-200 focus:ring-offset-1 disabled:cursor-not-allowed disabled:bg-surface-100 ${error ? 'border-red-600' : 'border-surface-300 focus:border-brand-500'} ${className}`}
       />
       <FieldMessage error={error} hint={hint} id={id} />
     </div>
@@ -65,7 +65,7 @@ export function Textarea({
         required={required}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={descriptionId}
-        className={`block min-h-32 w-full rounded-2xl border bg-white px-4 py-3 text-base leading-7 text-surface-950 shadow-sm placeholder:text-surface-500 disabled:cursor-not-allowed disabled:bg-surface-100 ${error ? 'border-red-600' : 'border-surface-300 focus:border-brand-500'} ${className}`}
+        className={`block min-h-32 w-full rounded-2xl border bg-white px-4 py-3 text-base leading-7 text-surface-950 shadow-sm placeholder:text-surface-500 focus:outline-none focus:ring-2 focus:ring-brand-200 focus:ring-offset-1 disabled:cursor-not-allowed disabled:bg-surface-100 ${error ? 'border-red-600' : 'border-surface-300 focus:border-brand-500'} ${className}`}
       />
       <FieldMessage error={error} hint={hint} id={id} />
     </div>
