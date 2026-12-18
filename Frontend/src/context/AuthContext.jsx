@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { getCurrentUser, login as loginRequest, logout as logoutRequest, register as registerRequest } from '../api/auth'
-import { AUTH_EXPIRED_EVENT, setAccessToken } from '../api/client'
+import { AUTH_EXPIRED_EVENT, TOKEN_STORAGE_KEY, setAccessToken } from '../api/client'
 import { AuthContext } from './authContext'
 
 export function AuthProvider({ children }) {
@@ -46,14 +46,31 @@ export function AuthProvider({ children }) {
       queryClient.clear()
     }
 
+    const handleStorageChange = (event) => {
+      if (event.key !== TOKEN_STORAGE_KEY) return
+
+      queryClient.clear()
+      if (!event.newValue) {
+        setUser(null)
+        return
+      }
+
+      refreshUser().catch((error) => {
+        console.error('Unable to refresh the PinkPath session.', error)
+        setUser(null)
+      })
+    }
+
     window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+    window.addEventListener('storage', handleStorageChange)
     hydrate()
 
     return () => {
       active = false
       window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
+      window.removeEventListener('storage', handleStorageChange)
     }
-  }, [queryClient])
+  }, [queryClient, refreshUser])
 
   const login = useCallback(async (credentials) => {
     await loginRequest(credentials)

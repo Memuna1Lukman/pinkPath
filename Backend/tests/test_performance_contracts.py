@@ -13,7 +13,7 @@ os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 
 from raw.routes.appoint import MAX_APPOINTMENT_JOURNAL_ENTRIES, MAX_APPOINTMENT_REMINDERS
 from raw.routes.guidelines import find_rules
-from raw.routes.reminder import get_upcoming_reminders
+from raw.routes.reminder import get_reminders, get_upcoming_reminders
 from raw.schemas import PostProfile
 from fastapi import Response
 
@@ -23,6 +23,7 @@ class QueryDouble:
         self.criteria = ()
         self.rows = rows or []
         self.page_limit = None
+        self.ordering = ()
 
     def filter(self, *criteria):
         self.criteria = criteria
@@ -32,6 +33,7 @@ class QueryDouble:
         return self.rows[:self.page_limit] if self.page_limit is not None else self.rows
 
     def order_by(self, *_ordering):
+        self.ordering = _ordering
         return self
 
     def offset(self, _offset):
@@ -78,6 +80,15 @@ class PerformanceContractsTest(unittest.TestCase):
         self.assertEqual(len(result), 2)
         self.assertEqual(response.headers["X-Has-More"], "true")
         self.assertEqual(response.headers["X-Next-Offset"], "6")
+
+    def test_reminder_list_uses_deterministic_due_date_tiebreaker(self):
+        db = DatabaseDouble()
+
+        get_reminders(active=True, limit=50, offset=0, db=db, current_user=type("User", (), {"id": 7})())
+
+        self.assertEqual(len(db.query_result.ordering), 2)
+        self.assertIn("next_due_date", str(db.query_result.ordering[0]))
+        self.assertIn("id", str(db.query_result.ordering[1]))
 
 
 if __name__ == "__main__":

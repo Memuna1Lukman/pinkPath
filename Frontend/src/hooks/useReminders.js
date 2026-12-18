@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { completeReminder, createReminder, deleteReminder, getReminders, getUpcomingReminders, updateReminder } from '../api/reminders'
+import { useAuth } from './useAuth'
 
 const reminderKeys = {
   all: ['reminders'],
@@ -8,16 +9,23 @@ const reminderKeys = {
 }
 
 export function useReminders(params = { active: true }) {
-  return useQuery({ queryKey: reminderKeys.list(params), queryFn: () => getReminders(params) })
+  const { user, isHydrating } = useAuth()
+  const userId = user?.id ?? null
+  return useQuery({ queryKey: [...reminderKeys.list(params), userId], queryFn: () => getReminders(params), enabled: Boolean(userId) && !isHydrating })
 }
 
 export function useUpcomingReminders(days = 30) {
-  return useQuery({ queryKey: reminderKeys.upcoming(days), queryFn: () => getUpcomingReminders({ days, limit: 3, offset: 0 }) })
+  const { user, isHydrating } = useAuth()
+  const userId = user?.id ?? null
+  return useQuery({ queryKey: [...reminderKeys.upcoming(days), userId], queryFn: () => getUpcomingReminders({ days, limit: 3, offset: 0 }), enabled: Boolean(userId) && !isHydrating })
 }
 
 export function useInfiniteReminders(params = { active: true }, pageSize = 50) {
+  const { user, isHydrating } = useAuth()
+  const userId = user?.id ?? null
   return useInfiniteQuery({
-    queryKey: [...reminderKeys.list(params), 'pages', pageSize],
+    queryKey: [...reminderKeys.list(params), 'pages', pageSize, userId],
+    enabled: Boolean(userId) && !isHydrating,
     initialPageParam: 0,
     queryFn: ({ pageParam }) => getReminders({ ...params, limit: pageSize, offset: pageParam }),
     getNextPageParam: (lastPage, allPages) => (

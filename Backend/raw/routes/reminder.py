@@ -48,7 +48,7 @@ def get_reminders(
         query = query.filter(models.Reminders.active == active)
     if reminder_type is not None:
         query = query.filter(models.Reminders.type == reminder_type)
-    return query.order_by(models.Reminders.next_due_date).offset(offset).limit(limit).all()
+    return query.order_by(models.Reminders.next_due_date, models.Reminders.id).offset(offset).limit(limit).all()
 
 
 
