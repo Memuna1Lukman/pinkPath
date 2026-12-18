@@ -1,5 +1,5 @@
 from fastapi import Depends,HTTPException,status,APIRouter
-from sqlalchemy import func, or_
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from ..database import get_db
 from .. import models,oauth,schemas
@@ -12,7 +12,7 @@ router = APIRouter(
 
 def find_rules(country:str,age:int,db:Session):
     return db.query(models.GuidelineRules).filter(
-        func.lower(models.GuidelineRules.country)==country.lower(),
+        models.GuidelineRules.country == country.strip().lower(),
         models.GuidelineRules.min_age<=age,
         or_(
             models.GuidelineRules.max_age.is_(None),

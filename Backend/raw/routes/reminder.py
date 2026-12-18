@@ -55,6 +55,7 @@ def get_reminders(
 @router.get("/upcoming", response_model=List[schemas.GetReminders])
 def get_upcoming_reminders(
     days: int = Query(30, ge=1, le=365),
+    limit: int = Query(50, ge=1, le=100),
     db: Session = Depends(get_db),
     current_user: models.Users = Depends(oauth.get_current_user),
 ):
@@ -68,6 +69,7 @@ def get_upcoming_reminders(
             models.Reminders.next_due_date <= cutoff,
         )
         .order_by(models.Reminders.next_due_date)
+        .limit(limit)
         .all()
     )
 

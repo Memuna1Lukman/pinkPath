@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createJournalEntry, deleteJournalEntry, getJournalEntries, getJournalEntry, updateJournalEntry } from '../api/journal'
 
 const journalKeys = {
@@ -9,6 +9,17 @@ const journalKeys = {
 
 export function useJournalEntries(params = { limit: 50 }) {
   return useQuery({ queryKey: journalKeys.list(params), queryFn: () => getJournalEntries(params) })
+}
+
+export function useInfiniteJournalEntries(pageSize = 50) {
+  return useInfiniteQuery({
+    queryKey: [...journalKeys.all, 'infinite', pageSize],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => getJournalEntries({ limit: pageSize, offset: pageParam }),
+    getNextPageParam: (lastPage, allPages) => (
+      lastPage.length < pageSize ? undefined : allPages.length * pageSize
+    ),
+  })
 }
 
 export function useJournalEntry(id) {

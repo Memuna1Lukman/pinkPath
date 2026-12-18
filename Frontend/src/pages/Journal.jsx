@@ -3,11 +3,13 @@ import JournalEntryCard from '../components/JournalEntryCard'
 import Card from '../components/ui/Card'
 import ErrorMessage from '../components/ui/ErrorMessage'
 import Spinner from '../components/ui/Spinner'
-import { useDeleteJournalEntry, useJournalEntries } from '../hooks/useJournal'
+import Button from '../components/ui/Button'
+import { useDeleteJournalEntry, useInfiniteJournalEntries } from '../hooks/useJournal'
 
 export default function Journal() {
-  const journal = useJournalEntries({ limit: 50 })
+  const journal = useInfiniteJournalEntries()
   const deleteEntry = useDeleteJournalEntry()
+  const entries = journal.data?.pages.flatMap((page) => page) ?? []
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10 sm:px-10">
@@ -26,14 +28,26 @@ export default function Journal() {
         <div className="mt-5 space-y-4 border-l-2 border-lavender-200 pl-4 sm:pl-6">
           {journal.isLoading && <Spinner label="Loading journal entries" />}
           {journal.isError && <ErrorMessage>{journal.error.message}</ErrorMessage>}
-          {journal.data?.length === 0 && (
+          {!journal.isLoading && !journal.isError && entries.length === 0 && (
             <Card className="bg-lavender-50">
               <p className="text-lg font-bold text-surface-950">Your journal is ready when you are.</p>
               <p className="mt-1 text-sm text-surface-700">A note can be a useful prompt for your next healthcare conversation.</p>
               <Link className="mt-4 inline-flex min-h-11 items-center justify-center rounded-2xl bg-brand-600 px-4 text-sm font-bold text-white motion-safe:transition-colors hover:bg-brand-700" to="/journal/new">Write your first note</Link>
             </Card>
           )}
-          {journal.data?.map((entry) => <JournalEntryCard key={entry.id} entry={entry} onDelete={(id) => deleteEntry.mutate(id)} isDeleting={deleteEntry.isPending && deleteEntry.variables === entry.id} />)}
+          {entries.map((entry) => <JournalEntryCard key={entry.id} entry={entry} onDelete={(id) => deleteEntry.mutate(id)} isDeleting={deleteEntry.isPending && deleteEntry.variables === entry.id} />)}
+          {journal.hasNextPage && (
+            <div className="flex justify-center pt-2">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => journal.fetchNextPage()}
+                isLoading={journal.isFetchingNextPage}
+              >
+                Load older notes
+              </Button>
+            </div>
+          )}
         </div>
       </section>
     </main>

@@ -52,7 +52,7 @@ class PostProfile(BaseModel):
     @field_validator("country")
     @classmethod
     def normalise_country(cls, value: str) -> str:
-        value = value.strip()
+        value = value.strip().lower()
         if not value:
             raise ValueError("country cannot be blank")
         return value
