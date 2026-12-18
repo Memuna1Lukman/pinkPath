@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import {
   Heart,
   Calendar,
@@ -23,23 +24,24 @@ import {
   Info,
 } from 'lucide-react'
 import heroImage from '../assets/images.jfif'
+import womenImage from '../assets/women.png'
 
-// High-quality Unsplash image slides showcasing diverse, supportive women & health wellness
+// Local hero slides keep the public landing page from sending visitor metadata to third-party image hosts.
 const HERO_SLIDES = [
   {
-    url: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=1600',
+    url: heroImage,
     caption: 'Embrace every stage of your personal health story with soft clarity.'
   },
   {
-    url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=1600',
+    url: heroImage,
     caption: 'Gentle self-care routines built around your comfort and lifestyle.'
   },
   {
-    url: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=1600',
+    url: heroImage,
     caption: 'Walk into every care appointment confident, organized, and heard.'
   },
   {
-    url: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&q=80&w=1600',
+    url: heroImage,
     caption: 'You are never alone on your journey to lifelong breast wellness.'
   }
 ]
@@ -72,19 +74,19 @@ const TESTIMONIALS = [
     quote: "PinkPath turned what used to be an anxiety-inducing reminder into a calm, gentle routine. I feel so prepared when I walk into my doctor's office.",
     author: "Elena Rostova",
     role: "User for 2 years",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300"
+    avatar: womenImage
   },
   {
     quote: "Keeping track of slight changes over months gave my care team exactly what they needed. This app gives me immense peace of mind.",
     author: "Sarah Jenkins",
     role: "Breast Health Advocate",
-    avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&q=80&w=300"
+    avatar: womenImage
   },
   {
     quote: "The private symptom journal and doctor visit checklist changed how I approach my annual checkups. Beautiful and empowering.",
     author: "Amina Diallo",
     role: "PinkPath Member",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300"
+    avatar: womenImage
   }
 ]
 
@@ -96,7 +98,7 @@ const FAQS = [
   },
   {
     q: "How is my private health data protected?",
-    a: "Your data privacy is our highest priority. All personal notes, symptoms, and reminders stay encrypted on your device and private cloud storage with strict zero-knowledge protocols."
+    a: "Your notes, symptoms, and reminders are stored in your PinkPath account and protected by authenticated account access. PinkPath is an educational companion, not a diagnostic service."
   },
   {
     q: "How often should I perform a breast self-check?",
@@ -175,6 +177,9 @@ export default function App() {
 
   // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState(0)
+  const { isAuthenticated, isHydrating } = useAuth()
+
+  if (!isHydrating && isAuthenticated) return <Navigate to="/dashboard" replace />
 
   return (
     <div className="min-h-screen bg-rose-50/40 font-sans text-rose-950 selection:bg-rose-200 selection:text-rose-900 overflow-x-hidden">
@@ -424,7 +429,7 @@ export default function App() {
 
               <div className="pt-4 lg:pt-0">
                 <p className="text-3xl sm:text-4xl font-extrabold text-rose-200">100%</p>
-                <p className="mt-1 text-xs sm:text-sm text-rose-200/80 font-medium">Private & encrypted personal notes</p>
+                <p className="mt-1 text-xs sm:text-sm text-rose-200/80 font-medium">Private account notes</p>
               </div>
 
               <div className="pt-4 lg:pt-0">
@@ -485,7 +490,7 @@ export default function App() {
                 </p>
                 <ul className="mt-6 space-y-2 text-xs font-medium text-rose-700">
                   <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-pink-500" /> Encrypted zero-knowledge storage
+                    <CheckCircle2 className="h-4 w-4 text-pink-500" /> Account-protected personal notes
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-pink-500" /> Easy timeline view over months
@@ -586,7 +591,11 @@ export default function App() {
                       <p className="text-xs text-rose-700 mt-0.5">Receive gentle push notifications on your phone.</p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => setReminderEnabled(!reminderEnabled)}
+                      role="switch"
+                      aria-checked={reminderEnabled}
+                      aria-label="Enable self-check reminders"
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                         reminderEnabled ? 'bg-rose-600' : 'bg-gray-300'
                       }`}
@@ -674,33 +683,33 @@ export default function App() {
 
                   <div className="space-y-3">
                     {checklist.map((item) => (
-                      <div
+                      <label
                         key={item.id}
-                        onClick={() => toggleChecklistItem(item.id)}
                         className={`p-4 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
                           item.done
                             ? 'border-emerald-200 bg-emerald-50/60 text-emerald-950'
                             : 'border-rose-200 bg-white hover:bg-rose-50/50 text-rose-950'
                         }`}
                       >
-                        <span className={`text-sm font-medium ${item.done ? 'line-through opacity-70' : ''}`}>
+                        <span className="flex items-center gap-3">
+                          <input
+                            type="checkbox"
+                            checked={item.done}
+                            onChange={() => toggleChecklistItem(item.id)}
+                            className="h-5 w-5 accent-emerald-600"
+                          />
+                          <span className={`text-sm font-medium ${item.done ? 'line-through opacity-70' : ''}`}>
                           {item.text}
+                          </span>
                         </span>
-                        <div
-                          className={`h-5 w-5 rounded-lg border flex items-center justify-center ${
-                            item.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-rose-300'
-                          }`}
-                        >
-                          {item.done && <CheckSquare className="h-3.5 w-3.5" />}
-                        </div>
-                      </div>
+                      </label>
                     ))}
                   </div>
 
                   <div className="pt-2 flex justify-end">
-                    <button className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold hover:bg-rose-200 transition-colors">
+                    <button type="button" disabled title="PDF export is available from Appointment Prep, not in this demo." className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-surface-100 px-4 py-2 text-xs font-bold text-surface-500">
                       <Download className="h-3.5 w-3.5" />
-                      Download 1-Page Doctor Summary (PDF)
+                      PDF export unavailable in demo
                     </button>
                   </div>
                 </div>
@@ -731,10 +740,13 @@ export default function App() {
               {MYTHS_AND_FACTS.map((item) => {
                 const isFlipped = flippedCards[item.id]
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={item.id}
                     onClick={() => toggleFlip(item.id)}
-                    className="h-80 cursor-pointer perspective-1000"
+                    aria-pressed={isFlipped}
+                    aria-label={isFlipped ? `Show myth: ${item.myth}` : `Reveal fact: ${item.myth}`}
+                    className="h-80 w-full cursor-pointer text-left perspective-1000"
                   >
                     <div
                       className={`relative w-full h-full rounded-3xl transition-all duration-500 shadow-lg border border-rose-200/80 ${
@@ -769,7 +781,7 @@ export default function App() {
                         <Info className="h-4 w-4" />
                       </div>
                     </div>
-                  </div>
+                  </button>
                 )
               })}
             </div>
@@ -847,7 +859,7 @@ export default function App() {
                   </div>
                   <h3 className="text-2xl font-bold">Your Ideal Path is Ready!</h3>
                   <p className="mt-2 text-rose-200 text-sm leading-relaxed max-w-md mx-auto">
-                    Based on your choices, PinkPath will configure gentle monthly reminders and focus on your doctor appointment prep checklist.
+                    Based on your answers, you can start with a gentle routine for reminders and appointment preparation when you create your PinkPath space.
                   </p>
                   <div className="mt-6 flex justify-center gap-3">
                     <button
@@ -916,11 +928,11 @@ export default function App() {
             <div className="grid lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-900 border border-rose-800 text-xs font-semibold text-rose-300 mb-4">
-                  <Lock className="h-3.5 w-3.5" /> Zero Data Selling Guarantee
+                  <Lock className="h-3.5 w-3.5" /> Account privacy controls
                 </div>
                 <h2 className="text-3xl font-extrabold">Your personal health story is strictly yours.</h2>
                 <p className="mt-3 text-rose-200 text-sm leading-relaxed max-w-2xl">
-                  PinkPath operates under strict data privacy principles. We never sell, monetize, or disclose your private symptoms or notes to third parties or advertisers.
+                  PinkPath uses authenticated access controls for personal notes and reminders. It is an educational companion, not a medical record or diagnostic service.
                 </p>
               </div>
 
@@ -1019,27 +1031,14 @@ export default function App() {
             <div>
               <p className="text-sm font-bold uppercase tracking-widest text-rose-400 mb-4">Stay Connected</p>
               <p className="text-xs text-rose-300 mb-3">Sign up for gentle monthly health tips:</p>
-              <form onSubmit={(e) => e.preventDefault()} className="flex gap-2">
-                <input
-                  type="email"
-                  placeholder="Enter email"
-                  className="w-full px-3 py-2 rounded-xl bg-rose-900 border border-rose-800 text-xs text-white focus:outline-none"
-                />
-                <button type="submit" className="px-3 py-2 rounded-xl bg-rose-600 text-xs font-bold hover:bg-rose-500">
-                  Join
-                </button>
-              </form>
+              <p className="text-xs leading-5 text-rose-300">Newsletter signup is not available yet. Check back soon for gentle monthly health tips.</p>
             </div>
 
           </div>
 
           <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-rose-400">
             <p>© {new Date().getFullYear()} PinkPath. Educational wellness app — not clinical diagnosis.</p>
-            <div className="flex gap-6">
-              <a href="#" className="hover:text-white">Privacy Policy</a>
-              <a href="#" className="hover:text-white">Terms of Service</a>
-              <a href="#" className="hover:text-white">Medical Disclaimer</a>
-            </div>
+            <p className="text-right text-rose-400">Privacy, terms, and medical-disclaimer pages are coming soon.</p>
           </div>
         </div>
       </footer>

@@ -41,8 +41,10 @@ export default function Journal() {
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => journal.fetchNextPage()}
-                isLoading={journal.isFetchingNextPage}
+                onClick={() => {
+                  if (!journal.isFetching) journal.fetchNextPage()
+                }}
+                isLoading={journal.isFetching}
               >
                 Load older notes
               </Button>

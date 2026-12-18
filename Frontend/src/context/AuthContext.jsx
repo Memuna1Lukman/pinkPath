@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { getCurrentUser, login as loginRequest, logout as logoutRequest, register as registerRequest } from '../api/auth'
 import { AUTH_EXPIRED_EVENT, setAccessToken } from '../api/client'
 import { AuthContext } from './authContext'
 
 export function AuthProvider({ children }) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState(null)
   const [isHydrating, setIsHydrating] = useState(true)
 
@@ -41,6 +43,7 @@ export function AuthProvider({ children }) {
     const handleAuthExpired = () => {
       setAccessToken(null)
       setUser(null)
+      queryClient.clear()
     }
 
     window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
@@ -50,7 +53,7 @@ export function AuthProvider({ children }) {
       active = false
       window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthExpired)
     }
-  }, [])
+  }, [queryClient])
 
   const login = useCallback(async (credentials) => {
     await loginRequest(credentials)
@@ -69,8 +72,9 @@ export function AuthProvider({ children }) {
     } finally {
       setAccessToken(null)
       setUser(null)
+      queryClient.clear()
     }
-  }, [])
+  }, [queryClient])
 
   const value = useMemo(() => ({
     user,

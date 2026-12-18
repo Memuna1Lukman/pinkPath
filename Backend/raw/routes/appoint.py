@@ -14,6 +14,7 @@ router = APIRouter(
 )
 
 MAX_APPOINTMENT_JOURNAL_ENTRIES = 1000
+MAX_APPOINTMENT_REMINDERS = 100
 
 
 @router.get("", response_model=schemas.AppointmentPrep)
@@ -55,9 +56,19 @@ def get_appointment_prep(
             models.Reminders.next_due_date <= today + timedelta(days=days),
         )
         .order_by(models.Reminders.next_due_date)
-        .limit(100)
+        .limit(MAX_APPOINTMENT_REMINDERS + 1)
         .all()
     )
+
+    if len(reminders) > MAX_APPOINTMENT_REMINDERS:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=(
+                "The reminder window contains more than "
+                f"{MAX_APPOINTMENT_REMINDERS} active reminders. "
+                "Choose a shorter reminder window to include the complete list."
+            ),
+        )
 
     # Oldest first, because a clinician reads a timeline from the start
     entries = (

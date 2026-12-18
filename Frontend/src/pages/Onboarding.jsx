@@ -6,7 +6,7 @@ export default function Onboarding() {
 
   return (
     <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center px-6 py-12">
-      <div className="rounded-[2rem] border border-surface-200 bg-white p-7 shadow-float sm:p-10">
+      <div className="rounded-4xl border border-surface-200 bg-white p-7 shadow-float sm:p-10">
       <div className="flex items-center justify-between"><p className="text-sm font-bold text-brand-800">WELCOME TO PINKPATH</p><span className="text-sm font-bold text-surface-600">Step 1 of 1</span></div>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-lavender-100"><div className="h-full w-full rounded-full bg-brand-600" /></div>
       <h1 className="mt-8 text-4xl font-bold tracking-tight text-surface-950">Hello{user?.username ? `, ${user.username}` : ''}.</h1>

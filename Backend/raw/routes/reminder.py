@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from fastapi import Depends,HTTPException, Query,status,APIRouter
+from fastapi import Depends,HTTPException, Query,status,APIRouter,Response
 from sqlalchemy.orm import Session
 from ..database import get_db
 from .. import models,oauth,schemas
@@ -54,6 +54,7 @@ def get_reminders(
 
 @router.get("/upcoming", response_model=List[schemas.GetReminders])
 def get_upcoming_reminders(
+    response: Response,
     days: int = Query(30, ge=1, le=365),
     limit: int = Query(50, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -61,7 +62,7 @@ def get_upcoming_reminders(
 ):
     # Includes overdue reminders too, since they are still "due".
     cutoff = date.today() + timedelta(days=days)
-    return (
+    reminders = (
         db.query(models.Reminders)
         .filter(
             models.Reminders.user_id == current_user.id,
@@ -69,9 +70,14 @@ def get_upcoming_reminders(
             models.Reminders.next_due_date <= cutoff,
         )
         .order_by(models.Reminders.next_due_date)
-        .limit(limit)
+        .limit(limit + 1)
         .all()
     )
+    has_more = len(reminders) > limit
+    if response is not None:
+        response.headers["X-Has-More"] = str(has_more).lower()
+        response.headers["X-Result-Limit"] = str(limit)
+    return reminders[:limit]
 
 
 @router.get("/{reminder_id}",response_model=schemas.GetReminders)

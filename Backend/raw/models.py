@@ -1,5 +1,5 @@
 import enum
-from sqlalchemy import Column, Integer, String, Text, Boolean, Date, DateTime, ForeignKey, Enum as SQLEnum, Index
+from sqlalchemy import CheckConstraint, Column, Integer, String, Text, Boolean, Date, DateTime, ForeignKey, Enum as SQLEnum, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from .database import Base
@@ -87,6 +87,10 @@ class GuidelineRules(Base):
     __tablename__ = "guideline_rules"
     __table_args__ = (
         Index("ix_guideline_rules_country_min_age", "country", "min_age", "max_age"),
+        CheckConstraint(
+            "country = lower(btrim(country))",
+            name="ck_guideline_rules_country_normalized",
+        ),
     )
 
     id = Column(Integer, primary_key=True)
