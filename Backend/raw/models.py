@@ -1,5 +1,5 @@
 import enum
-from sqlalchemy import Column, Integer, String, Text, Boolean, Date, DateTime, ForeignKey, Enum as SQLEnum
+from sqlalchemy import Column, Integer, String, Text, Boolean, Date, DateTime, ForeignKey, Enum as SQLEnum, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from .database import Base
@@ -50,6 +50,9 @@ class Profiles(Base):
 
 class Reminders(Base):
     __tablename__ = "reminders"
+    __table_args__ = (
+        Index("ix_reminders_user_active_due_date", "user_id", "active", "next_due_date"),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -65,6 +68,9 @@ class Reminders(Base):
 
 class JournalEntries(Base):
     __tablename__ = "journal_entries"
+    __table_args__ = (
+        Index("ix_journal_entries_user_entry_date", "user_id", "entry_date", "id"),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -79,9 +85,12 @@ class JournalEntries(Base):
 
 class GuidelineRules(Base):
     __tablename__ = "guideline_rules"
+    __table_args__ = (
+        Index("ix_guideline_rules_country_min_age", "country", "min_age", "max_age"),
+    )
 
     id = Column(Integer, primary_key=True)
-    country = Column(String, nullable=False, index=True)
+    country = Column(String, nullable=False)
     organization = Column(String, nullable=False)  # e.g. the guideline body
     screening_type = Column(SQLEnum(ReminderType), nullable=False)
     min_age = Column(Integer, nullable=False)

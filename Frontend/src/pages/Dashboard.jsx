@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useJournalEntries } from '../hooks/useJournal'
 import { useUpcomingReminders } from '../hooks/useReminders'
 import { formatDate, formatReminderType } from '../utils/formatDate'
-import ribbonButterfly from '../assets/gdj-butterfly-8127622_1920.png'
+import ribbonButterfly from '../assets/butterfly.png'
 
 export default function Dashboard() {
   const { user } = useAuth()
@@ -15,7 +15,7 @@ export default function Dashboard() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-10 sm:px-10">
-      <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-100 via-peach-50 to-lavender-100 p-7 sm:p-9"><img src={ribbonButterfly} className="pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-auto rotate-[10deg] opacity-25 mix-blend-multiply sm:-right-8 sm:-top-36 sm:h-[27rem]" alt="" aria-hidden="true" />
+      <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-100 via-peach-50 to-lavender-100 p-7 sm:p-9"><img src={ribbonButterfly} width="640" height="446" loading="lazy" decoding="async" fetchPriority="low" className="pointer-events-none absolute -right-20 -top-28 -z-10 h-80 w-auto rotate-[10deg] opacity-25 mix-blend-multiply sm:-right-8 sm:-top-36 sm:h-[27rem]" alt="" aria-hidden="true" />
       <p className="text-sm font-bold text-brand-800">YOUR DASHBOARD</p>
       <h1 className="mt-2 max-w-xl text-4xl font-bold tracking-tight text-surface-950">Good to see you{user?.username ? `, ${user.username}` : ''}.</h1>
       <p className="mt-3 max-w-xl leading-7 text-surface-700">There’s no perfect way to care for yourself. One small, supported step is enough.</p>

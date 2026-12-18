@@ -13,6 +13,8 @@ router = APIRouter(
     prefix="/appointment-prep"
 )
 
+MAX_APPOINTMENT_JOURNAL_ENTRIES = 1000
+
 
 @router.get("", response_model=schemas.AppointmentPrep)
 def get_appointment_prep(
@@ -53,6 +55,7 @@ def get_appointment_prep(
             models.Reminders.next_due_date <= today + timedelta(days=days),
         )
         .order_by(models.Reminders.next_due_date)
+        .limit(100)
         .all()
     )
 
@@ -65,9 +68,20 @@ def get_appointment_prep(
             models.JournalEntries.entry_date <= date_to,
         )
         .order_by(models.JournalEntries.entry_date, models.JournalEntries.id)
+        .limit(MAX_APPOINTMENT_JOURNAL_ENTRIES + 1)
         .all()
     )
 
+    if len(entries) > MAX_APPOINTMENT_JOURNAL_ENTRIES:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=(
+                "The selected date range contains more than "
+                f"{MAX_APPOINTMENT_JOURNAL_ENTRIES} journal entries. "
+                "Choose a narrower date range to include and print the complete timeline."
+            ),
+        )
+    
     return {
         "profile": profile,
         "reminders": reminders,
