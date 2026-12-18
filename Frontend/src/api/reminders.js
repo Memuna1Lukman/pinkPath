@@ -13,8 +13,9 @@ export function getReminders(params) {
   return apiFetch(`/reminder${queryString(params)}`)
 }
 
-export function getUpcomingReminders(days = 30) {
-  return apiFetch(`/reminder/upcoming${queryString({ days })}`)
+export function getUpcomingReminders(params = {}) {
+  const normalizedParams = typeof params === 'number' ? { days: params } : params
+  return apiFetch(`/reminder/upcoming${queryString(normalizedParams)}`)
 }
 
 export function createReminder(reminder) {

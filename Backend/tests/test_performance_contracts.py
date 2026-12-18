@@ -13,19 +13,33 @@ os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 
 from raw.routes.appoint import MAX_APPOINTMENT_JOURNAL_ENTRIES, MAX_APPOINTMENT_REMINDERS
 from raw.routes.guidelines import find_rules
+from raw.routes.reminder import get_upcoming_reminders
 from raw.schemas import PostProfile
+from fastapi import Response
 
 
 class QueryDouble:
-    def __init__(self):
+    def __init__(self, rows=None):
         self.criteria = ()
+        self.rows = rows or []
+        self.page_limit = None
 
     def filter(self, *criteria):
         self.criteria = criteria
         return self
 
     def all(self):
-        return []
+        return self.rows[:self.page_limit] if self.page_limit is not None else self.rows
+
+    def order_by(self, *_ordering):
+        return self
+
+    def offset(self, _offset):
+        return self
+
+    def limit(self, value):
+        self.page_limit = value
+        return self
 
 
 class DatabaseDouble:
@@ -53,6 +67,17 @@ class PerformanceContractsTest(unittest.TestCase):
 
     def test_appointment_reminder_cap_is_explicit(self):
         self.assertEqual(MAX_APPOINTMENT_REMINDERS, 100)
+
+    def test_upcoming_reminders_exposes_next_offset_when_bounded(self):
+        db = DatabaseDouble()
+        db.query_result.rows = [object(), object(), object()]
+        response = Response()
+
+        result = get_upcoming_reminders(response, days=30, limit=2, offset=4, db=db, current_user=type("User", (), {"id": 7})())
+
+        self.assertEqual(len(result), 2)
+        self.assertEqual(response.headers["X-Has-More"], "true")
+        self.assertEqual(response.headers["X-Next-Offset"], "6")
 
 
 if __name__ == "__main__":

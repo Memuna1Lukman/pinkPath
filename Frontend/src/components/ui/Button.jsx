@@ -20,7 +20,7 @@ export default function Button({
       type={type}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold motion-safe:transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-70 ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 motion-safe:transition-[background-color,border-color,box-shadow,transform] hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-70 ${styles[variant]} ${className}`}
     >
       {isLoading && <span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" aria-hidden="true" />}
       {children}

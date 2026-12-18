@@ -57,6 +57,7 @@ def get_upcoming_reminders(
     response: Response,
     days: int = Query(30, ge=1, le=365),
     limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     current_user: models.Users = Depends(oauth.get_current_user),
 ):
@@ -69,7 +70,8 @@ def get_upcoming_reminders(
             models.Reminders.active.is_(True),
             models.Reminders.next_due_date <= cutoff,
         )
-        .order_by(models.Reminders.next_due_date)
+        .order_by(models.Reminders.next_due_date, models.Reminders.id)
+        .offset(offset)
         .limit(limit + 1)
         .all()
     )
@@ -77,6 +79,8 @@ def get_upcoming_reminders(
     if response is not None:
         response.headers["X-Has-More"] = str(has_more).lower()
         response.headers["X-Result-Limit"] = str(limit)
+        if has_more:
+            response.headers["X-Next-Offset"] = str(offset + limit)
     return reminders[:limit]
 
 
