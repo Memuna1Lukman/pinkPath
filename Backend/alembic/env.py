@@ -1,27 +1,13 @@
-from logging.config import fileConfig
-from raw.models import Base
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-from raw.config import settings
 from alembic import context
-from raw import database
+from sqlalchemy import engine_from_config, pool
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
+from raw.config import settings
+from raw.database import _sqlalchemy_url
+from raw.models import Base
+
 config = context.config
-config.set_main_option(
-    'sqlalchemy.url', 
-    f'postgresql+psycopg2://{settings.database_username}:{settings.database_password}@{settings.database_hostname}:{settings.database_port}/{settings.database_name}'
-)
-# Interpret the config file for Python logging.
-# This line sets up loggers basically.
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+config.set_main_option("sqlalchemy.url", _sqlalchemy_url(settings.database_url))
 
-# add your model's MetaData object here
-# for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,

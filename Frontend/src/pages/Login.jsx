@@ -4,7 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import Button from '../components/ui/Button'
 import ErrorMessage from '../components/ui/ErrorMessage'
 import Input from '../components/ui/Input'
-
+import women from '../assets/woman.jfif'
 export default function Login() {
   const { isAuthenticated, isHydrating, login } = useAuth()
   const location = useLocation()
@@ -31,10 +31,13 @@ export default function Login() {
   }
 
   return (
-    <main className="relative grid min-h-svh place-items-center overflow-hidden bg-surface-50 px-6 py-12">
-      <div className="absolute -left-24 top-8 size-80 rounded-full bg-lavender-200/55 blur-3xl" aria-hidden="true" />
-      <div className="absolute -right-20 bottom-4 size-72 rounded-full bg-brand-100/70 blur-3xl" aria-hidden="true" />
-      <section className="relative w-full max-w-md rounded-[2rem] border border-white bg-white/90 p-7 shadow-float backdrop-blur sm:p-9">
+    <main className="relative isolate grid min-h-svh place-items-center overflow-hidden bg-surface-950 px-6 py-12">
+      <img src={women} alt="" aria-hidden="true" width="629" height="486" decoding="async" className="absolute inset-0 size-full object-cover object-center" />
+      <div className="absolute inset-0 bg-surface-950/55" aria-hidden="true" />
+      <div className="absolute inset-0 bg-linear-to-br from-brand-950/35 via-transparent to-lavender-950/45" aria-hidden="true" />
+      <div className="absolute -left-24 top-8 size-80 rounded-full bg-lavender-200/25 blur-3xl" aria-hidden="true" />
+      <div className="absolute -right-20 bottom-4 size-72 rounded-full bg-brand-300/25 blur-3xl" aria-hidden="true" />
+      <section className="relative w-full max-w-md rounded-4xl border border-surface-200 bg-white p-7 shadow-float sm:p-9">
       <Link className="mb-8 inline-flex w-fit items-center gap-2 font-display text-2xl font-bold text-brand-900 hover:text-brand-700" to="/"><span className="grid size-8 place-items-center rounded-xl bg-brand-600 font-sans text-sm text-white">P</span>PinkPath</Link>
       <p className="text-sm font-bold text-brand-800">WELCOME BACK</p><h1 className="mt-2 text-4xl font-bold tracking-tight text-surface-950">Your space is here for you.</h1>
       <p className="mt-3 leading-7 text-surface-700">Sign in to return to your private breast-health companion.</p>

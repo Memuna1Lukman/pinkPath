@@ -11,7 +11,7 @@ os.environ.setdefault("SECRET_KEY", "test")
 os.environ.setdefault("ALGORITHM", "HS256")
 os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 
-from raw.routes.appoint import MAX_APPOINTMENT_JOURNAL_ENTRIES
+from raw.routes.appoint import MAX_APPOINTMENT_JOURNAL_ENTRIES, MAX_APPOINTMENT_REMINDERS
 from raw.routes.guidelines import find_rules
 from raw.schemas import PostProfile
 
@@ -50,6 +50,9 @@ class PerformanceContractsTest(unittest.TestCase):
 
     def test_appointment_journal_cap_is_explicit(self):
         self.assertEqual(MAX_APPOINTMENT_JOURNAL_ENTRIES, 1000)
+
+    def test_appointment_reminder_cap_is_explicit(self):
+        self.assertEqual(MAX_APPOINTMENT_REMINDERS, 100)
 
 
 if __name__ == "__main__":
