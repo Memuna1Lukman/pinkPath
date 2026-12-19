@@ -16,10 +16,10 @@ app.include_router(journals.router)
 app.include_router(guidelines.router)
 app.include_router(appoint.router)
 
-
+origins=["http://localhost:5173","https://pink-path.vercel.app"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173","https://pink-path.vercel.app"], # React Vite dev server
+    allow_origins=origins, # React Vite dev server
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

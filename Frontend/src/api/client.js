@@ -1,9 +1,20 @@
-const DEFAULT_API_BASE_URL = 'http://localhost:8000'
+const DEFAULT_API_BASE_URL = 'https://pinkpath-3.onrender.com'
 
 export const TOKEN_STORAGE_KEY = 'pinkpath.access_token'
 export const AUTH_EXPIRED_EVENT = 'pinkpath:auth-expired'
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '')
+function getApiBaseUrl() {
+  const configuredUrl = import.meta.env.VITE_API_BASE_URL
+  const isLocalBrowser = typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+  const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/i.test(configuredUrl || '')
+
+  // Keep local development convenient without allowing a production browser
+  // to call a developer's localhost because of a stale deployment variable.
+  if (configuredUrl && (!isLocalApi || isLocalBrowser)) return configuredUrl.replace(/\/$/, '')
+  return DEFAULT_API_BASE_URL
+}
+
+const apiBaseUrl = getApiBaseUrl()
 
 export class ApiError extends Error {
   constructor(message, { status, data } = {}) {

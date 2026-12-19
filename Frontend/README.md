@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-The API defaults to `http://localhost:8000`. To use another API origin, create `Frontend/.env`:
+The API defaults to `http://localhost:8000` in a local browser and to `https://pinkpath-3.onrender.com` from a non-local browser. To use another API origin locally, create `Frontend/.env`:
 
 ```dotenv
 VITE_API_BASE_URL=http://localhost:8000
